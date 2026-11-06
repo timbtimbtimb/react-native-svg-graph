@@ -1,4 +1,10 @@
-import { useEffect, useId, useMemo, type ReactElement } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  type ReactElement,
+} from 'react';
 import { type ColorValue } from 'react-native';
 import { ClipPath, Defs, G, Path, Rect, Text } from 'react-native-svg';
 import { useGraphContext, type Formatter } from '../contexts/GraphContext';
@@ -97,7 +103,10 @@ export default function Bars({
     (LABEL_INSET +
       CHARACTER_WIDTH * Math.max(...ticks.map(({ label }) => label.length)) +
       LABEL_END);
-  useEffect(() => {
+  // A layout effect, so the margin is made before the graph is first painted:
+  // set after it, the first frame's plot had the estimated margin, and what is
+  // laid over the plot through `onPlotLayout` sat that far off for a frame.
+  useLayoutEffect(() => {
     setRightLabelsWidth(labelsWidth);
     return () => {
       setRightLabelsWidth(null);

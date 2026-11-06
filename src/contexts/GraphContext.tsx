@@ -1,7 +1,7 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type Dispatch,
@@ -197,12 +197,13 @@ export function GraphContextProvider({
   // Reported whenever the plot moves or is resized, so what is laid over the
   // graph can be placed on it without knowing how its margins are made. A unit
   // is a pixel, so the plot's place in the margin view box is its place in the
-  // box.
+  // box. A layout effect, so it is reported before the graph is painted, and
+  // what is laid over the plot lands in the same frame as the plot itself.
   const plotX = viewBox[0] - marginViewBox[0];
   const plotY = viewBox[1] - marginViewBox[1];
   const plotWidth = viewBox[2];
   const plotHeight = viewBox[3];
-  useEffect(() => {
+  useLayoutEffect(() => {
     onPlotLayout?.({
       x: plotX,
       y: plotY,
