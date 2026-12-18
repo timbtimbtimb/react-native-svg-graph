@@ -8,37 +8,36 @@ export default function getPolygonsSvgCoords(
   values: [number, number][],
   smooth: boolean
 ) {
-  const base = values.map(transformer);
+  // The fill's edge is the line's own path, closed in straight segments.
+  const line = svgCoords2SvgLineCoords(values.map(transformer), smooth);
 
-  const positivePart = (
-    [
-      [bounds.maxValueX, bounds.zeroVisibleMinValueY],
-      [bounds.maxValueX, bounds.zeroVisibleMinValueY],
-      [bounds.minValueX, bounds.zeroVisibleMinValueY],
-      [bounds.minValueX, bounds.zeroVisibleMinValueY],
-      values.at(0) ?? [0, 0],
-    ] as [number, number][]
-  ).map(transformer);
-
-  const negativePart = (
-    [
-      [bounds.maxValueX, bounds.zeroVisibleMaxValueY],
-      [bounds.maxValueX, bounds.zeroVisibleMaxValueY],
-      [bounds.minValueX, bounds.zeroVisibleMaxValueY],
-      [bounds.minValueX, bounds.zeroVisibleMaxValueY],
-      values.at(0) ?? [0, 0],
-    ] as [number, number][]
-  ).map(transformer);
-
-  const positivePolygon = svgCoords2SvgLineCoords(
-    [...base, ...positivePart],
-    smooth
+  const positivePolygon = closeOn(
+    line,
+    bounds,
+    transformer,
+    bounds.zeroVisibleMinValueY
   );
-
-  const negativePolygon = svgCoords2SvgLineCoords(
-    [...base, ...negativePart],
-    smooth
+  const negativePolygon = closeOn(
+    line,
+    bounds,
+    transformer,
+    bounds.zeroVisibleMaxValueY
   );
 
   return { positivePolygon, negativePolygon };
+}
+
+/** The line, then down to `y` at the right edge, across, and back to its start. */
+function closeOn(
+  line: string,
+  bounds: Bounds,
+  transformer: Transformer,
+  y: number
+) {
+  if (line === '') return '';
+
+  const [rightX, rightY] = transformer([bounds.maxValueX, y]);
+  const [leftX, leftY] = transformer([bounds.minValueX, y]);
+
+  return `${line} L ${rightX} ${rightY} L ${leftX} ${leftY} Z`;
 }
