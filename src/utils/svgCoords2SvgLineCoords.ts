@@ -6,15 +6,27 @@ function isBesideFlat(previous: Point, current: Point, next: Point) {
 }
 
 /**
- * The line's slope at `current`, from its two neighbours. Zero beside a flat
- * stretch, so a plateau stays flat, and where the neighbours share an x.
+ * The line's slope at `current`, from its two neighbours. Zero at a local high
+ * or low and beside a flat stretch, and held to twice the gentler side's slope
+ * elsewhere, so the line never goes past a value (monotone cubic, Steffen 1990).
  */
 function slopeAt(previous: Point, current: Point, next: Point) {
-  const width = next[0] - previous[0];
+  const widthBefore = current[0] - previous[0];
+  const widthAfter = next[0] - current[0];
 
-  if (isBesideFlat(previous, current, next) || width === 0) return 0;
+  if (widthBefore === 0 || widthAfter === 0) return 0;
 
-  return (next[1] - previous[1]) / width;
+  const slopeBefore = (current[1] - previous[1]) / widthBefore;
+  const slopeAfter = (next[1] - current[1]) / widthAfter;
+
+  if (slopeBefore * slopeAfter <= 0) return 0;
+
+  const slope =
+    (slopeBefore * widthAfter + slopeAfter * widthBefore) /
+    (widthBefore + widthAfter);
+  const steepest = 2 * Math.min(Math.abs(slopeBefore), Math.abs(slopeAfter));
+
+  return Math.sign(slope) * Math.min(Math.abs(slope), steepest);
 }
 
 /**
