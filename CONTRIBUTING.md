@@ -103,11 +103,18 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 We use [release-it](https://github.com/release-it/release-it) to make it easier to publish new versions. It handles common tasks like bumping version based on semver, creating tags and releases etc.
 
-To publish new versions, run the following:
+To publish new versions, run the following in a terminal:
 
 ```sh
 yarn release
 ```
+
+release-it bumps the version, tags it, pushes and creates the GitHub release. Then `npm publish`
+runs on its own, because npm asks for its second factor in the browser: it prints a link and waits
+until you sign in there. Run by release-it, npm has no terminal to wait in, and fails with `EOTP`.
+So the publish has to stay out of release-it, and an agent cannot publish at all.
+
+If the publish fails after the tag is pushed, run `npm publish` again: the version is already bumped.
 
 ### Scripts
 
