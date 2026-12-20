@@ -62,6 +62,7 @@ interface GraphContextType {
   masks: {
     negativeMask: string;
     positiveMask: string;
+    negativeLineClip: string;
   };
   gradients: Array<{
     positivePolygon: string;

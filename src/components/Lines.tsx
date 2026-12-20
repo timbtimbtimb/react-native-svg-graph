@@ -1,5 +1,6 @@
 import { useId, useMemo } from 'react';
 import { useGraphContext, type Color } from '../contexts/GraphContext';
+import { LINE_WIDTH } from '../utils/getMasksSvgCoords';
 import {
   G,
   Path,
@@ -30,6 +31,7 @@ export default function Lines({ colors }: { colors: Color[] }) {
             negativeColor={colors[i]?.negativeColor}
             positiveMask={masks.positiveMask}
             negativeMask={masks.negativeMask}
+            negativeLineClip={masks.negativeLineClip}
             positivePolygon={gradients[i]?.positivePolygon}
             negativePolygon={gradients[i]?.negativePolygon}
             line={lines[i]}
@@ -66,6 +68,7 @@ function Line({
   negativeColor,
   positiveMask,
   negativeMask,
+  negativeLineClip,
   positivePolygon,
   negativePolygon,
   line,
@@ -75,13 +78,20 @@ function Line({
   negativeColor?: Color['positiveColor'];
   positiveMask: string;
   negativeMask: string;
+  negativeLineClip: string;
   positivePolygon?: string;
   negativePolygon?: string;
   line?: string;
 }) {
+  // Drawn twice in one translucent colour, the line would be darker there.
+  const hasNegativeLine = negativeColor !== positiveColor;
+
   return (
     <G>
       <Defs>
+        <ClipPath id={`negative-line-clip-${uniqueId}`}>
+          <Polygon points={negativeLineClip} />
+        </ClipPath>
         <LinearGradient
           id={`positive-gradient-${uniqueId}`}
           x1="0%"
@@ -109,15 +119,29 @@ function Line({
       <Mask id={`positive-mask-${uniqueId}`}>
         <Polygon points={positiveMask} fill={'white'} />
       </Mask>
-      <Path d={line} stroke={positiveColor} strokeWidth={3} fill="none" />
+      <Path
+        d={line}
+        stroke={positiveColor}
+        strokeWidth={LINE_WIDTH}
+        fill="none"
+      />
       <G mask={`url(#positive-mask-${uniqueId})`}>
         <Path
           d={positivePolygon}
           fill={`url(#positive-gradient-${uniqueId})`}
         />
       </G>
+      {hasNegativeLine && (
+        <G clipPath={`url(#negative-line-clip-${uniqueId})`}>
+          <Path
+            d={line}
+            stroke={negativeColor}
+            strokeWidth={LINE_WIDTH}
+            fill="none"
+          />
+        </G>
+      )}
       <G mask={`url(#negative-mask-${uniqueId})`}>
-        <Path d={line} stroke={negativeColor} strokeWidth={3} fill="none" />
         <Path
           d={negativePolygon}
           fill={`url(#negative-gradient-${uniqueId})`}
