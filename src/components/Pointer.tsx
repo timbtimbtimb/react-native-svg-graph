@@ -31,8 +31,11 @@ type Selected = {
 
 export default function Pointer({
   xAxisTextFormatter,
+  xAxisTextBold = false,
 }: {
   xAxisTextFormatter?: (v: number) => string;
+  /** Whether the tooltip's first line is bold, as its values are. */
+  xAxisTextBold?: boolean;
 }) {
   const {
     fontSize,
@@ -279,6 +282,7 @@ export default function Pointer({
               fill="white"
               fontSize={fontSize}
               fontFamily="sans"
+              fontWeight={xAxisTextBold ? 'bold' : 'normal'}
             >
               {tip.dateText}
             </Text>
